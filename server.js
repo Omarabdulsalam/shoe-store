@@ -3,19 +3,20 @@ const bodyParser = require('body-parser');
 const sql = require('mssql');
 const nodemailer = require('nodemailer');
 const cors = require('cors');
+require('dotenv').config(); // loads secrets from the .env file (never committed)
 
 const app = express();
-const port = 5000;
+const port = process.env.PORT || 5000;
 
 app.use(bodyParser.json());
 app.use(cors());
 
 // SQL Server config
 const dbConfig = {
-  user: 'SA',
-  password: '***REMOVED***',
-  server: 'localhost',
-  database: 'shoestore',
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  server: process.env.DB_SERVER || 'localhost',
+  database: process.env.DB_NAME || 'shoestore',
   options: {
     trustServerCertificate: true,
   },
@@ -24,8 +25,8 @@ const dbConfig = {
 const transporter = nodemailer.createTransport({
   service: 'gmail',
   auth: {
-    user: 'abdelsalamomar30@gmail.com',
-    pass: '***REMOVED***',
+    user: process.env.EMAIL_USER,
+    pass: process.env.EMAIL_APP_PASSWORD,
   },
 });
 
@@ -50,8 +51,8 @@ app.post('/api/contact', async (req, res) => {
 
     // Send notification email to store owner
     await transporter.sendMail({
-      from: 'abdelsalamomar30@gmail.com',
-      to: 'abdelsalamomar30@gmail.com',
+      from: process.env.EMAIL_USER,
+      to: process.env.EMAIL_USER,
       subject: `New Contact Message from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\nMessage: ${message}`,
     });
@@ -95,7 +96,7 @@ app.post('/api/order', async (req, res) => {
 
     // Send confirmation email to customer
     await transporter.sendMail({
-      from: 'abdelsalamomar30@gmail.com',
+      from: process.env.EMAIL_USER,
       to: email,
       subject: 'Order Confirmation - Sidekicks',
       text: `Dear ${name},\n\nThank you for your order!\n\n${orderDetails}\n\nTotal: $${total}\n\nShipping to: ${address}\n\nWe will process your order shortly.`,
